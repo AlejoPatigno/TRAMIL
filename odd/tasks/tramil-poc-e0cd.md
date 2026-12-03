@@ -38,7 +38,8 @@ None of the r25+ mathematics (Ec. 117-129) is implemented. E1-E9 are gated on E0
 ## Tasks
 - [x] T1 src/TRAMIL/marker_residual.py + tests (Ec. 120-124; invariants: the decomposition is exact, the eta shares sum to 1, the markers-only parameter count is K(2 d_m + 1), the batched label sets are independent). Route: delegated writer (2+ non-trivial files).
   - Evidence: RED `ERROR tests/test_marker_residual.py ... ImportError: cannot import name 'marker_residual'` (1 error); GREEN 12 passed in 13.6 s; commit see git log (feat(poc): add marker-residual model).
-- [ ] T2 src/TRAMIL/node_stats.py + tests (Ec. 126-129: the permutation p, the pooled within-group r with its Fisher bound and Holm level, the bootstrap diagonal condition, SS^{w}). Route: delegated writer.
+- [x] T2 src/TRAMIL/node_stats.py + tests (Ec. 126-129: the permutation p, the pooled within-group r with its Fisher bound and Holm level, the bootstrap diagonal condition, SS^{w}). Route: delegated writer.
+  - Evidence: RED `ERROR tests/test_node_stats.py ... 1 error in 0.28s` (module absent); GREEN 15 passed in 1.3 s (one fixture fixed: the shared-signal case needs large M); commit feat(poc): add node statistics.
 - [ ] T3 src/TRAMIL/poc_e0c.py + tests: generator (seeds 9101-9105), grid mu_a in {0, 0.01, 0.1, 1, 10}, the selection rule. Route: delegated writer.
 - [ ] T4 Run E0c locally, after a timing probe; record mu_a in Results/poc_e0c.json.
 - [ ] T5 src/TRAMIL/poc_e0d.py + tests: generator (seeds 9201-9210; literature and generous levels), the arms (full, markers-only, oracle, permuted target), the kill rule. Route: delegated writer.
