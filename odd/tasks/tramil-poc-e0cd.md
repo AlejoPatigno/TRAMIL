@@ -49,8 +49,42 @@ None of the r25+ mathematics (Ec. 117-129) is implemented. E1-E9 are gated on E0
   - Evidence: RED `ERROR tests/test_marker_residual.py::test_stop_at_restores_each_member_at_its_own_fixed_epoch TypeError` (fit had no stop_at) then 13 passed, commit a79a558 (per-member fixed-epoch restore, additive, no defect found in T1/T2); RED `ERROR tests/test_poc_e0d.py ... 1 error in 1.66s` (module absent); GREEN 20 passed in 41 s for test_poc_e0d, commit 2d63049 (feat(poc): add E0d favorable-scenario kill test). Route: delegated writer.
   - Readings fixed in poc_e0d.READINGS (generator, prior, epoch rule = median of the 3 inner best epochs per member, standardization on outer-train, permuted members scored against observed held-out labels, balanced class weights, declared favorable deviation, E1 knobs absent: PCA k and dropout).
   - Observation (not acted on): the generous-level oracle AUROC is 0.71-0.92 over the 10 seeds (about the AUROC of the mean latent), so the validity gate depends on H5 of the oracle (r >= 0.5, bound >= 0.3 at M = 52).
-- [ ] T6 Timing probe for E0d. Run locally only if under 20 min; otherwise stop for the operator's authorization.
-- [ ] T7 Report E0d; G-EXP-POC stays the operator's decision.
+- [x] T6 Timing probe for E0d. Run locally only if under 20 min; otherwise stop for the operator's authorization.
+  - Timing: 135 s per outer fold, about 674 s per unit with 1 thread, about 3.7 h for 20 units in one process. That is over 20 min, so the run goes remote.
+  - Authorized 2026-12-02 by the operator: remote CPU ("en remoto, puedes usar CPU"), Kaggle account alejopatio, push of feat/poc-e0cd ("Sí, alejopatio").
+  - Job folder tools/kaggle/poc-e0d, pinned to b127da9:
+    - Run: TRAMIL.poc_e0d.run_e0d(workers=4). Smoke: smoke=True, workers=2.
+    - Carry path: Results/e0d_runs.
+    - The run-produced per-unit reads were accepted with --accept-unresolved-reads.
+  - Smoke submitted as alejopatio/papersmith-poc-e0d.
+  - First smoke (pin b127da9): Kaggle reported COMPLETE, but there was no verdict.
+    - Cause: run_e0d never wrote shard.json.
+    - Fix: f39a16d, which calls e1_run._stamp as poc_e0b does.
+    - RED: test_under_the_runner_..._shard_stamp failed with FileNotFoundError.
+    - GREEN: the suite passed, 61 tests.
+  - Job regenerated at f39a16d.
+    - Smoke: pass. Readiness: true.
+    - Launch steps: propose, then rung 14 `@rehearsal poc-e0d` added to TRAMIL/AGREED.md, then position (r27), then offer, then gate (recorded).
+  - Full run submitted 2026-12-03 as alejopatio/papersmith-poc-e0d.
+    - It was sent without --unit, so no carry continuation exists if the session is cut.
+    - Accepted: the expected 1.5-3 h is well under the 12 h CPU limit.
+  - Finished: Kaggle reported COMPLETE after about 52 min (log 3098 s), and all 20 units were fetched.
+- [x] T7 Report E0d; G-EXP-POC stays the operator's decision.
+  - Evidence: TRAMIL/Results/poc_e0d.json and .md, plus e0d_runs/ (20 units), commit 08f76ce.
+  - Verdict: INVALID. The oracle met Ec. 91 and H5 together in 6/10 generous data sets against a threshold of 8, so no kill-rule criterion is read.
+  - Literature level: oracle H5 in 0/10, so H5 is flagged unattainable at published effect sizes.
+  - Generous-level counts:
+
+    | Arm | Ec. 91 | H5 (2+ target nodes) |
+    |---|---|---|
+    | Oracle | 7/10 | 9/10 |
+    | Full model | 8/10 (also H-A 8/10) | 7/10 |
+    | Markers-only | 3/10 | 0/10 |
+
+  - Where the gate fails: on Ec. 91, not on H5.
+    - The 95th smallest null AUROC is 0.68-0.81, so the 5% bootstrap bound must clear it.
+    - Seed 9202 failed on a tie (0.709 = 0.709).
+  - Pre-registered consequence: repair before any decision. The repair, and the H5 threshold, belong to the deliberation. G-EXP-POC is the operator's.
 
 ## Checks
 .venv/Scripts/python.exe -m pytest tests/test_marker_residual.py tests/test_node_stats.py tests/test_poc_e0c.py tests/test_poc_e0d.py --basetemp=.pytest_tmp_e0cd
