@@ -45,7 +45,10 @@ None of the r25+ mathematics (Ec. 117-129) is implemented. E1-E9 are gated on E0
 - [x] T4 Run E0c locally, after a timing probe; record mu_a in Results/poc_e0c.json.
   - Evidence: run 2026-12-02 locally (< 6 min, under the 372 s ceiling). Rule NOT met at any grid value (0/5 seeds within 0.10 everywhere; best mean share error 0.273 at mu_a = 1, but its held-out first term is 1.458 x the mu_a = 0 value). Selected mu_a = 0; E2 shares reported as not interpretable. Frozen; not tuned afterwards.
   - Observation for the operator (not acted on): at mu_a = 0 the split is unidentified (negative shares on seeds 9102, 9104, 9105), as E0c predicted. The penalty on S^a also removes the acoustic-only signal u^a, so recovering eta^m and keeping the fit pull in opposite directions in this generator. Changing the rule or the generator is a deliberation matter.
-- [ ] T5 src/TRAMIL/poc_e0d.py + tests: generator (seeds 9201-9210; literature and generous levels), the arms (full, markers-only, oracle, permuted target), the kill rule. Route: delegated writer.
+- [x] T5 src/TRAMIL/poc_e0d.py + tests: generator (seeds 9201-9210; literature and generous levels), the arms (full, markers-only, oracle, permuted target), the kill rule. Route: delegated writer.
+  - Evidence: RED `ERROR tests/test_marker_residual.py::test_stop_at_restores_each_member_at_its_own_fixed_epoch TypeError` (fit had no stop_at) then 13 passed, commit a79a558 (per-member fixed-epoch restore, additive, no defect found in T1/T2); RED `ERROR tests/test_poc_e0d.py ... 1 error in 1.66s` (module absent); GREEN 20 passed in 41 s for test_poc_e0d, commit 2d63049 (feat(poc): add E0d favorable-scenario kill test). Route: delegated writer.
+  - Readings fixed in poc_e0d.READINGS (generator, prior, epoch rule = median of the 3 inner best epochs per member, standardization on outer-train, permuted members scored against observed held-out labels, balanced class weights, declared favorable deviation, E1 knobs absent: PCA k and dropout).
+  - Observation (not acted on): the generous-level oracle AUROC is 0.71-0.92 over the 10 seeds (about the AUROC of the mean latent), so the validity gate depends on H5 of the oracle (r >= 0.5, bound >= 0.3 at M = 52).
 - [ ] T6 Timing probe for E0d. Run locally only if under 20 min; otherwise stop for the operator's authorization.
 - [ ] T7 Report E0d; G-EXP-POC stays the operator's decision.
 
@@ -54,3 +57,4 @@ None of the r25+ mathematics (Ec. 117-129) is implemented. E1-E9 are gated on E0
 
 ## Progress
 - 2026-12-02: document created; no source written yet.
+- 2026-12-02: T5 done (poc_e0d.py, resumable per (level, data set), CLI selector); full E0d not run (T6 timing decides).
