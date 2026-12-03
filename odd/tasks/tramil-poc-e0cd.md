@@ -86,6 +86,22 @@ None of the r25+ mathematics (Ec. 117-129) is implemented. E1-E9 are gated on E0
     - Seed 9202 failed on a tie (0.709 = 0.709).
   - Pre-registered consequence: repair before any decision. The repair, and the H5 threshold, belong to the deliberation. G-EXP-POC is the operator's.
 
+- [x] T8 Repair the permutation null per experiments v13, then run the single declared E0d re-run.
+  - Accepted by the operator: "Sí, acepto esa reparación". v13 published. Implementation and relaunch authorized: "Sí, implementá y relanzá" (Kaggle CPU, alejopatio).
+  - Change: each null member's AUROC is scored against its own permuted labels (Ojala & Garriga 2010). Member 0 stays observed for the AUROC and the bootstrap bound. READINGS updated.
+  - Unchanged: thresholds, B = 2000, R_pi = 99, seeds 9201-9210, hyperparameters.
+  - Evidence: RED 2 failed (`test_each_null_member_is_scored_against_its_own_permuted_labels`, `test_run_unit_hands_the_permuted_label_sets_to_the_null`), then GREEN 63 passed. Commit 5883924. Job regenerated at 5883924.
+  - If the re-run is INVALID, or the kill rule fails, the idea returns to deliberation. There is no second repair.
+  - Smoke pass at 5883924 (shard commit verified). Gate recorded. Full run submitted 2026-12-03 and completed after about 48 min. All 20 units were fetched, and the clone HEAD was 5883924.
+  - Re-run verdict: **discard at the generous level.**
+    - Validity: oracle Ec. 91 + H5 in 9/10 against 8/10 (valid; oracle Ec. 91 10/10).
+    - Kill rule, H-A: full model 9/10, met.
+    - Kill rule, H5: full model 7/10 against 8/10, NOT met.
+    - Literature level: oracle H5 0/10, so H5 is unattainable at published effect sizes.
+    - Markers-only arm: Ec. 91 10/10, H5 0/10.
+  - Evidence: TRAMIL/Results/poc_e0d.json and .md, plus e0d_runs/ (20 units).
+  - Next: per v13 the idea returns to deliberation. G-EXP-POC is the operator's.
+
 ## Checks
 .venv/Scripts/python.exe -m pytest tests/test_marker_residual.py tests/test_node_stats.py tests/test_poc_e0c.py tests/test_poc_e0d.py --basetemp=.pytest_tmp_e0cd
 
