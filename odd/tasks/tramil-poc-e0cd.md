@@ -103,7 +103,7 @@ None of the r25+ mathematics (Ec. 117-129) is implemented. E1-E9 are gated on E0
   - Next: per v13 the idea returns to deliberation. G-EXP-POC is the operator's.
   - Outcome of that deliberation: proposal r28 (H5 descriptive), experiments v14 (new Part E0e).
 
-- [ ] T9 Implement E0e (experiments v14 Part E0e, proposal r28) and run it once on Kaggle CPU.
+- [x] T9 Implement E0e (experiments v14 Part E0e, proposal r28) and run it once on Kaggle CPU.
   - Authorized 2026-12-03: "Sí, implementá E0e" (implement with TDD; run on Kaggle CPU, account alejopatio).
   - Scope: src/TRAMIL/poc_e0e.py + tests/test_poc_e0e.py; one additive keyword `lam=0.0` in poc_e0d.make_data so E0d stays byte-identical.
   - Spec: generator of E0d with u^a_b = lam*y_b + xi_b (lam 0.5 literature, 1.0 generous); seeds 9301-9310; R_pi 99, B 2000, hyperparameters, mu_a 0 unchanged; arms full, mk, oracle on [h_bj, u^a_b] + Ec. 124 head, perm (descriptive).
@@ -111,6 +111,17 @@ None of the r25+ mathematics (Ec. 117-129) is implemented. E1-E9 are gated on E0
   - Run once; if INVALID, one repair and one re-run, no criterion change.
   - Route: delegated writer (2 non-trivial files).
   - Evidence: RED `ImportError: cannot import name 'poc_e0e' from 'TRAMIL'` (1 error); GREEN 70 passed in 78.8 s (63 + 7 new); poc_e0d.py diff 7 lines (lam kwarg, RNG order unchanged, lam=0 identical, tested).
+  - Remote: job tools/kaggle/poc-e0e pinned to 6a501d0 (commit e9269c2). Smoke pass (shard commit 6a501d0, CPU), readiness true. Launch steps: rung 15 `@rehearsal poc-e0e`, position (r28), propose, offer, gate (recorded). Full run submitted 2026-12-03 as alejopatio/papersmith-poc-e0e (no --unit, as E0d: ~50 min expected, far under the 12 h limit).
+  - Finished: Kaggle COMPLETE after about 47 min; all 20 units fetched; bootstrap commit 6a501d0.
+  - Verdict: **not supported at the generous level.**
+    - Validity: oracle Ec. 91 10/10 (valid).
+    - Kill rule, H-A: full model 9/10, met.
+    - Kill rule, paired contrast full - mk q05 > 0: 3/10 against 8/10, NOT met (median diff 0.036, median q05 -0.016).
+    - Ceiling: the oracle, which reads u^a directly, beats mk in only 3/10 (median diff 0.027, q05 -0.019).
+    - Literature level (power): oracle Ec. 91 5/10, full H-A 4/10, contrast 0/10.
+    - Descriptive: full H5 (2+ nodes) 3/10, mk 0/10; full marker share median 0.17.
+  - Evidence: TRAMIL/Results/poc_e0e.json and .md, plus e0e_runs/ (20 units).
+  - Observation for the operator (not acted on): at 52 subjects the contrast is near undetectable even for the oracle, so the criterion bounds the sample size rather than the model. Per v14, r28 returns to the proposal deliberation. G-EXP-POC is the operator's.
   - Readings: xi_b is E0d's own ua draw; validity is oracle Ec. 91 only (v14); smoke writes e0e_runs_smoke/ and poc_e0e_smoke.*, the full run writes e0e_runs/ and poc_e0e.*.
 
 ## Checks
