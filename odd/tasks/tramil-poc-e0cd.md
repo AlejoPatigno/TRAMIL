@@ -42,7 +42,9 @@ None of the r25+ mathematics (Ec. 117-129) is implemented. E1-E9 are gated on E0
   - Evidence: RED `ERROR tests/test_node_stats.py ... 1 error in 0.28s` (module absent); GREEN 15 passed in 1.3 s (one fixture fixed: the shared-signal case needs large M); commit feat(poc): add node statistics.
 - [x] T3 src/TRAMIL/poc_e0c.py + tests: generator (seeds 9101-9105), grid mu_a in {0, 0.01, 0.1, 1, 10}, the selection rule. Route: delegated writer.
   - Evidence: RED `ERROR tests/test_poc_e0c.py ... 1 error in 2.44s` (module absent); GREEN 12 passed in 14.9 s (new suite of T1-T3: 39 passed in 23.9 s; regression test_poc_e0b + test_model_parts 22 passed). Timing probe (full cfg, one seed): single fit 11.6 s (46 epochs), grid-batched P=5 10.2 s (55 epochs), projected full E0c <= 372 s upper bound (no early stop). Commit feat(poc): add E0c.
-- [ ] T4 Run E0c locally, after a timing probe; record mu_a in Results/poc_e0c.json.
+- [x] T4 Run E0c locally, after a timing probe; record mu_a in Results/poc_e0c.json.
+  - Evidence: run 2026-12-02 locally (< 6 min, under the 372 s ceiling). Rule NOT met at any grid value (0/5 seeds within 0.10 everywhere; best mean share error 0.273 at mu_a = 1, but its held-out first term is 1.458 x the mu_a = 0 value). Selected mu_a = 0; E2 shares reported as not interpretable. Frozen; not tuned afterwards.
+  - Observation for the operator (not acted on): at mu_a = 0 the split is unidentified (negative shares on seeds 9102, 9104, 9105), as E0c predicted. The penalty on S^a also removes the acoustic-only signal u^a, so recovering eta^m and keeping the fit pull in opposite directions in this generator. Changing the rule or the generator is a deliberation matter.
 - [ ] T5 src/TRAMIL/poc_e0d.py + tests: generator (seeds 9201-9210; literature and generous levels), the arms (full, markers-only, oracle, permuted target), the kill rule. Route: delegated writer.
 - [ ] T6 Timing probe for E0d. Run locally only if under 20 min; otherwise stop for the operator's authorization.
 - [ ] T7 Report E0d; G-EXP-POC stays the operator's decision.
