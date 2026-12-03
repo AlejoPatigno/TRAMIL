@@ -234,3 +234,12 @@ def test_time_one_unit_reports_seconds_and_a_projection(monkeypatch):
     assert out["seconds_one_fold"] > 0 and out["torch_threads"] >= 1
     assert out["projected_one_unit_seconds"] == pytest.approx(out["seconds_one_fold"] * 5)
     assert out["projected_20_units_single_process_seconds"] == pytest.approx(out["projected_one_unit_seconds"] * 20)
+
+
+def test_under_the_runner_run_e0d_writes_the_shard_stamp_the_smoke_verdict_reads(tmp_path, monkeypatch):
+    monkeypatch.setenv("FORGE_RUN_MODE", "smoke")
+    monkeypatch.chdir(tmp_path)
+    e.run_e0d(tmp_path / "out", smoke=True, seeds=[9201], levels=["generous"], aggregate_seeds=[9201])
+    stamp = json.loads((tmp_path / "shard.json").read_text(encoding="utf-8"))
+    assert stamp["evidence"]["commit"] and stamp["environment"]["device"]["kind"]
+    assert stamp["runs"]["smoke"] is True and "decision" in stamp["runs"]

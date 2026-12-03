@@ -501,6 +501,8 @@ def run_e0d(out_dir=OUT, smoke=False, levels=None, seeds=None, workers=None, agg
     md = _markdown(dict(smoke=smoke, levels=cfg["levels"], decision=decision, rows=rows, units=units))
     (out_dir / f"poc_e0d{tag}.json").write_text(json.dumps(js, indent=1), encoding="utf-8")
     (out_dir / f"poc_e0d{tag}.md").write_text(md, encoding="utf-8")
+    from TRAMIL.e1_run import _stamp  # shard.json for the remote smoke verdict; no-op outside the runner
+    _stamp(dict(smoke=smoke, decision=js["decision"]))
     return dict(js, decision=decision)
 
 
