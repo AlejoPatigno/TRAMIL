@@ -104,8 +104,9 @@ READINGS = """Readings of the pre-registered E0d spec (v12), fixed before any E0
 
 
 # ---------------------------------------------------------------- generator, prior, permutations, folds
-def make_data(seed, level, n_subj=52, n_pos=23):
-    """One data set. Arrays: y (B,), S (B,6), h (B,3), M (B,18,3), X (B,18,32), ua (B,) plus G, v, gamma."""
+def make_data(seed, level, n_subj=52, n_pos=23, lam=0.0):
+    """One data set. Arrays: y (B,), S (B,6), h (B,3), M (B,18,3), X (B,18,32), ua (B,) plus G, v, gamma.
+    lam > 0 (E0e) makes the acoustic signal label-informative: ua = lam * y + N(0, 1); lam = 0 is E0d exactly."""
     lv, rng, B = LEVELS[level], np.random.default_rng(seed), n_subj
     G = rng.standard_normal((D_X, D_M))
     G /= np.linalg.norm(G, axis=0)
@@ -117,7 +118,7 @@ def make_data(seed, level, n_subj=52, n_pos=23):
     y = rng.permutation(np.r_[np.ones(n_pos, int), np.zeros(B - n_pos, int)])
     w = math.sqrt(C_CORR) * rng.standard_normal(B)[:, None] + math.sqrt(1 - C_CORR) * rng.standard_normal((B, K_T))
     e, eps = rng.standard_normal((B, K - K_T)), rng.standard_normal((B, K_T))
-    me, ua, nu = rng.standard_normal((B, N_INST, D_M)), rng.standard_normal(B), rng.standard_normal((B, N_INST, D_X))
+    me, ua, nu = rng.standard_normal((B, N_INST, D_M)), lam * y + rng.standard_normal(B), rng.standard_normal((B, N_INST, D_X))
     S = np.concatenate([D_J * y[:, None] + w, CTRL_SHIFT * y[:, None] + e], axis=1)
     h = lv["rho"] * w + lv["kappa"] * y[:, None] + math.sqrt(1 - lv["rho"] ** 2) * eps
     M = h[:, np.arange(N_INST) // (N_INST // K_T)][..., None] * gamma + me

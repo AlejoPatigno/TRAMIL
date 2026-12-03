@@ -101,6 +101,17 @@ None of the r25+ mathematics (Ec. 117-129) is implemented. E1-E9 are gated on E0
     - Markers-only arm: Ec. 91 10/10, H5 0/10.
   - Evidence: TRAMIL/Results/poc_e0d.json and .md, plus e0d_runs/ (20 units).
   - Next: per v13 the idea returns to deliberation. G-EXP-POC is the operator's.
+  - Outcome of that deliberation: proposal r28 (H5 descriptive), experiments v14 (new Part E0e).
+
+- [ ] T9 Implement E0e (experiments v14 Part E0e, proposal r28) and run it once on Kaggle CPU.
+  - Authorized 2026-12-03: "Sí, implementá E0e" (implement with TDD; run on Kaggle CPU, account alejopatio).
+  - Scope: src/TRAMIL/poc_e0e.py + tests/test_poc_e0e.py; one additive keyword `lam=0.0` in poc_e0d.make_data so E0d stays byte-identical.
+  - Spec: generator of E0d with u^a_b = lam*y_b + xi_b (lam 0.5 literature, 1.0 generous); seeds 9301-9310; R_pi 99, B 2000, hyperparameters, mu_a 0 unchanged; arms full, mk, oracle on [h_bj, u^a_b] + Ec. 124 head, perm (descriptive).
+  - Decision (generous): validity = oracle Ec. 91 >= 8/10; kill rule = full H-A (Holm with Ec. 91) >= 8/10 AND q05 of bootstrap AUROC(full) - AUROC(mk) on the shared idx > 0 in >= 8/10. Literature: power only. Descriptive: H-B, H5 tiers, eta^m, oracle - mk ceiling. Unfinished data set counts as failure.
+  - Run once; if INVALID, one repair and one re-run, no criterion change.
+  - Route: delegated writer (2 non-trivial files).
+  - Evidence: RED `ImportError: cannot import name 'poc_e0e' from 'TRAMIL'` (1 error); GREEN 70 passed in 78.8 s (63 + 7 new); poc_e0d.py diff 7 lines (lam kwarg, RNG order unchanged, lam=0 identical, tested).
+  - Readings: xi_b is E0d's own ua draw; validity is oracle Ec. 91 only (v14); smoke writes e0e_runs_smoke/ and poc_e0e_smoke.*, the full run writes e0e_runs/ and poc_e0e.*.
 
 ## Checks
 .venv/Scripts/python.exe -m pytest tests/test_marker_residual.py tests/test_node_stats.py tests/test_poc_e0c.py tests/test_poc_e0d.py --basetemp=.pytest_tmp_e0cd
