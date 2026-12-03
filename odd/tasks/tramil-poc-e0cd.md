@@ -1,0 +1,52 @@
+# Feature: tramil-poc-e0cd — E0c (fix mu_a) and E0d (favorable-scenario kill test), proposal r27, experiments v12
+
+## Objective
+Implement and run parts E0c and E0d of exp:E0 in experiments v12 against proposal r27, on synthetic bags only.
+- E0c fixes the residual penalty mu_a of Ec. 121 by a pre-registered rule.
+- E0d asks whether the r27 pipeline can meet H-A, H-B and H5 when the claimed effects are planted. Failure at the generous level discards the r27 idea before any MODMA file is opened.
+
+## Problem and why
+None of the r25+ mathematics (Ec. 117-129) is implemented. E1-E9 are gated on E0c (mu_a) and E0d (kill rule).
+
+## Authorized scope
+- Approved by the operator on 2026-12-02 ("Sí, implementá"). The approved map:
+  - src/TRAMIL/marker_residual.py: Ec. 120-124.
+  - src/TRAMIL/node_stats.py: Ec. 126-129.
+  - src/TRAMIL/poc_e0c.py and src/TRAMIL/poc_e0d.py: generators, arms, rules.
+  - Matching tests under tests/.
+- Out of scope: remote launches. Any remote run needs explicit operator authorization of destination, operation and account.
+
+## Readings fixed before any run (from the approved plan)
+- E0d prior: target-node columns route each question to its node (fixed routing, 6 questions per target node). Negative-control columns are constant 0.5, i.e. no routing.
+- E0c prior: the same fixed routing as E0d over its three nodes (6 questions per node). v12 leaves R unspecified for E0c, and with mu_R = 0 it only feeds the attention of Ec. 20.
+- E0d hyperparameters: fixed at the centre of the E1 grid (a declared favorable deviation in v12).
+- Ec. 124 head: zeta = 1, fitted on the inner out-of-fold totals (3 inner folds, as in E1). The inner folds also select the epoch with the first term of Ec. 121.
+- Permutation null (Ec. 126): R_pi = 99 label permutations, where y_b and the K totals move as one unit.
+  - All 100 label sets (observed plus 99) are trained together as one batched model with a leading dimension. The bags are identical across label sets; only the targets differ.
+  - This deviates from v12's cost text: that text counted ~20k fits and omitted the inner folds, which bring the real count to ~80k.
+
+## TDD
+- Mode: strict, on (source: user CLAUDE.md "Strict TDD Mode: enabled").
+- Runner: `.venv/Scripts/python.exe -m pytest`.
+- RED before GREEN on every task.
+
+## Delivery
+- Strategy: ask-on-risk.
+- Branch: feat/poc-e0cd, cut from ebf6647. Unrelated uncommitted e1v07 files are left untouched and never staged.
+- Forecast: ~900 authored lines.
+
+## Tasks
+- [x] T1 src/TRAMIL/marker_residual.py + tests (Ec. 120-124; invariants: the decomposition is exact, the eta shares sum to 1, the markers-only parameter count is K(2 d_m + 1), the batched label sets are independent). Route: delegated writer (2+ non-trivial files).
+  - Evidence: RED `ERROR tests/test_marker_residual.py ... ImportError: cannot import name 'marker_residual'` (1 error); GREEN 12 passed in 13.6 s; commit see git log (feat(poc): add marker-residual model).
+- [ ] T2 src/TRAMIL/node_stats.py + tests (Ec. 126-129: the permutation p, the pooled within-group r with its Fisher bound and Holm level, the bootstrap diagonal condition, SS^{w}). Route: delegated writer.
+- [ ] T3 src/TRAMIL/poc_e0c.py + tests: generator (seeds 9101-9105), grid mu_a in {0, 0.01, 0.1, 1, 10}, the selection rule. Route: delegated writer.
+- [ ] T4 Run E0c locally, after a timing probe; record mu_a in Results/poc_e0c.json.
+- [ ] T5 src/TRAMIL/poc_e0d.py + tests: generator (seeds 9201-9210; literature and generous levels), the arms (full, markers-only, oracle, permuted target), the kill rule. Route: delegated writer.
+- [ ] T6 Timing probe for E0d. Run locally only if under 20 min; otherwise stop for the operator's authorization.
+- [ ] T7 Report E0d; G-EXP-POC stays the operator's decision.
+
+## Checks
+.venv/Scripts/python.exe -m pytest tests/test_marker_residual.py tests/test_node_stats.py tests/test_poc_e0c.py tests/test_poc_e0d.py --basetemp=.pytest_tmp_e0cd
+
+## Progress
+- 2026-12-02: document created; no source written yet.
