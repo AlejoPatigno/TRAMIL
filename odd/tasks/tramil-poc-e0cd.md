@@ -123,6 +123,13 @@ None of the r25+ mathematics (Ec. 117-129) is implemented. E1-E9 are gated on E0
   - Evidence: TRAMIL/Results/poc_e0e.json and .md, plus e0e_runs/ (20 units).
   - Observation for the operator (not acted on): at 52 subjects the contrast is near undetectable even for the oracle, so the criterion bounds the sample size rather than the model. Per v14, r28 returns to the proposal deliberation. G-EXP-POC is the operator's.
   - Readings: xi_b is E0d's own ua draw; validity is oracle Ec. 91 only (v14); smoke writes e0e_runs_smoke/ and poc_e0e_smoke.*, the full run writes e0e_runs/ and poc_e0e.*.
+- [ ] T10 Implement E0f (experiments v15 Part E0f, proposal r29) and run it once on Kaggle CPU.
+  - Authorized 2026-12-03: "si, implementa E0f y lanzalo en kaggle CPU" (answering "¿Implemento E0f con TDD y la lanzo en Kaggle CPU con alejopatio?").
+  - Scope: new src/TRAMIL/poc_e0f.py + tests/test_poc_e0f.py; one additive keyword `contrast_fn` in poc_e0e.run_unit (default poc_e0e.paired_contrast, so E0e is unchanged); job tools/kaggle/poc-e0f.
+  - Spec: E0e generator and arms at n_subj 141, n_pos 44; seeds 9401-9410; every other setting of E0e's FULL_CFG. Contrast per unit on the shared bootstrap resamples: diff, q025, q05, met025 (q025 > 0), met05.
+  - Decision (generous): validity = oracle Ec. 91 >= 8/10, else INVALID; rule = oracle - mk met025 in >= 8/10 -> H-C confirmatory in E9, else H-C an estimate and branch (i) unavailable. Power only: full - mk at 0.025 and 0.05, H-A/H-B, the literature level. Unfinished data set counts as failure.
+  - Run once; if INVALID, one repair and one re-run, no criterion change.
+  - Route: inline (one new module reusing poc_e0e, one test file; the poc_e0e change is a one-keyword mechanical edit).
 
 ## Checks
 .venv/Scripts/python.exe -m pytest tests/test_marker_residual.py tests/test_node_stats.py tests/test_poc_e0c.py tests/test_poc_e0d.py --basetemp=.pytest_tmp_e0cd

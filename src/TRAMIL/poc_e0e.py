@@ -120,7 +120,7 @@ def decide(counts, n=10, thr=None, finished=None):
 
 
 # ---------------------------------------------------------------- per-unit run
-def run_unit(level, seed, cfg, folds=None):
+def run_unit(level, seed, cfg, folds=None, contrast_fn=None):
     """One (level, data set): E0d's four arms and decisions plus the paired contrasts full - mk and oracle - mk."""
     t0 = time.perf_counter()
     lam = LEVELS[level]["lam"]
@@ -139,7 +139,8 @@ def run_unit(level, seed, cfg, folds=None):
     pa, pb = d0.holm_pair(arms["full"]["p"], arms["mk"]["p"])
     arms["full"]["holm"], arms["mk"]["holm"] = bool(pa), bool(pb)
     arms["full"]["meets_H"], arms["mk"]["meets_H"] = bool(pa and arms["full"]["ec91"]), bool(pb and arms["mk"]["ec91"])
-    contrast = {f"{a}_mk": paired_contrast(o[a]["score"][0], o["mk"]["score"][0], y, idx) for a in ("full", "oracle")}
+    cf = paired_contrast if contrast_fn is None else contrast_fn  # E0f passes its two-level contrast
+    contrast = {f"{a}_mk": cf(o[a]["score"][0], o["mk"]["score"][0], y, idx) for a in ("full", "oracle")}
     return dict(level=level, seed=seed, true_totals=D["S"][:, :K_T].tolist(), y=y.tolist(), arms=arms,
                 contrast=contrast, seconds=dict(sec, total=time.perf_counter() - t0),
                 settings=dict({k: cfg[k] for k in ("n_subj", "n_pos", "R_pi", "B_boot", "epochs", "patience", "lr", "wd",
@@ -147,11 +148,11 @@ def run_unit(level, seed, cfg, folds=None):
 
 
 # ---------------------------------------------------------------- resumable runner, aggregation, report
-def _run_and_save(level, seed, cfg, runs_dir):
+def _run_and_save(level, seed, cfg, runs_dir, unit_fn=None):
     path = Path(runs_dir) / f"{level}_{seed}.json"
     if path.exists():
         return str(path), False
-    js = _clean(_plain(run_unit(level, seed, cfg)))
+    js = _clean(_plain((run_unit if unit_fn is None else unit_fn)(level, seed, cfg)))
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(js), encoding="utf-8")
     os.replace(tmp, path)
