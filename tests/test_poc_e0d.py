@@ -157,6 +157,38 @@ def test_ec91_rule_uses_the_95th_smallest_null_and_the_bootstrap_lower_bound():
     assert weak["ec91"] is False and weak["p"] == 1.0
 
 
+def test_each_null_member_is_scored_against_its_own_permuted_labels():
+    """Experiments v13, Ojala & Garriga (2010): member r's AUROC uses member r's labels; member 0 stays observed."""
+    y = np.array([0] * 8 + [1] * 8)
+    Y = e.permute_units(y, np.zeros((16, 1)), e.make_perms(16, 99, 9201))[0]
+    idx = ns.stratified_bootstrap_indices(y, 200, np.random.default_rng(0))
+    s = e.summarize_scores(Y.astype(float), Y, idx, R_pi=99)  # every member's scores equal its own labels
+    assert s["null"] == [1.0] * 99 and s["auroc"] == 1.0 and s["lower"] == 1.0
+    assert s["p"] == 1.0 and s["ec91"] is False
+
+
+def test_run_unit_hands_the_permuted_label_sets_to_the_null(monkeypatch):
+    cfg = dict(e.SMOKE_CFG)
+    seen = []
+
+    class Stop(Exception):
+        pass
+
+    def spy(scores, labels, idx, R_pi=None):
+        seen.append(np.asarray(labels))
+        raise Stop
+
+    P, M = cfg["R_pi"] + 1, cfg["n_subj"]
+    monkeypatch.setattr(e, "_fit_arms", lambda D, Y, S, folds, c: ({k: dict(score=np.zeros((P, M)))
+                                                                   for k in ("full", "mk", "oracle", "perm")}, {}))
+    monkeypatch.setattr(e, "summarize_scores", spy)
+    with pytest.raises(Stop):
+        e.run_unit("generous", 9201, cfg)
+    y = e.make_data(9201, "generous", M, cfg["n_pos"])["y"]
+    assert seen[0].shape == (P, M) and np.array_equal(seen[0][0], y)
+    assert np.array_equal(seen[0], e.permute_units(y, np.zeros((M, 1)), e.make_perms(M, cfg["R_pi"], 9201))[0])
+
+
 def test_holm_over_the_two_arms_needs_the_smaller_p_below_0_025():
     assert e.holm_pair(0.01, 0.04) == (True, True)
     assert e.holm_pair(0.03, 0.04) == (False, False)  # smaller p above 0.025 stops the step-down

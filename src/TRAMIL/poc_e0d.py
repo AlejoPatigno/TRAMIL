@@ -81,7 +81,7 @@ READINGS = """Readings of the pre-registered E0d spec (v12), fixed before any E0
 - Permutation null (Ec. 126, R_pi = 99): each permutation reassigns the (y_b, s_b) pair of a donor subject as one unit
   (member 0 is the observed label set). The folds are stratified on the OBSERVED y and are the same for every member;
   member r trains on the donor labels and totals of its training subjects and its pooled out-of-fold AUROC is computed
-  against the observed labels of the held-out subjects (the training labels permuted, as v12 states). A permuted member
+  against its own permuted labels of the held-out subjects (experiments v13; Ojala & Garriga 2010). A permuted member
   whose outer training set holds a single class cannot fit the head: constant score 0.5, counted in guard_single_class
   (it cannot occur at M = 52 because the training set holds 41 of 52 subjects with 23 / 29 per class).
 - Ec. 91 per arm: pass iff the one-sided 5% quantile of the pooled out-of-fold AUROC over B = 2000 label-stratified
@@ -197,12 +197,16 @@ def q95_of(null):
     return float(null[math.ceil(0.95 * len(null) - 1e-9) - 1])
 
 
-def summarize_scores(scores, y, idx, R_pi=None):
-    """Ec. 91 and Ec. 126 for one arm: scores (P, M), member 0 observed, members 1.. the null."""
-    a = auroc(scores, y)
+def summarize_scores(scores, Y, idx, R_pi=None):
+    """Ec. 91 and Ec. 126 for one arm: scores (P, M), member 0 observed, members 1.. the null.
+    Y (P, M) holds each member's own label set (experiments v13): member r is scored against Y[r]. A single (M,)
+    label vector scores every member against it."""
+    Y = np.asarray(Y)
+    a = auroc(scores, Y)
     obs, null = float(a[0]), a[1:]
     assert R_pi is None or len(null) == R_pi
-    lower = float(np.quantile(auroc(np.asarray(scores)[0][idx], np.asarray(y)[idx]), 0.05))
+    y_obs = Y[0] if Y.ndim == 2 else Y
+    lower = float(np.quantile(auroc(np.asarray(scores)[0][idx], y_obs[idx]), 0.05))
     q95 = q95_of(null)
     return dict(auroc=obs, null=null.tolist(), lower=lower, q95=q95, ec91=bool(lower > q95),
                 p=ns.permutation_p(obs, null))
@@ -359,7 +363,7 @@ def run_unit(level, seed, cfg, folds=None):
     o, sec = _fit_arms(D, Y, S, folds, cfg)
     arms = {}
     for name in ("full", "mk", "oracle"):
-        arms[name] = _summary(D, folds, o[name], summarize_scores(o[name]["score"], y, idx, cfg["R_pi"]), idx,
+        arms[name] = _summary(D, folds, o[name], summarize_scores(o[name]["score"], Y, idx, cfg["R_pi"]), idx,
                               name != "oracle")
     pf = auroc(o["perm"]["score"][0], y)
     arms["perm"] = _summary(D, folds, o["perm"], dict(auroc=float(pf), p=None, ec91=None), idx, True)
