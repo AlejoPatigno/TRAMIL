@@ -138,12 +138,17 @@ def first_term(model, X, M, R, S, omega=None):
 
 
 def fit(model, X, M, R, S, *, omega=None, val=None, mu_a=0.0, epochs=80, patience=None, lr=1e-3, wd=1e-4, batch=8,
-        seed=0):
+        seed=0, stop_at=None):
     """Train every member of `model` with Ec. 121 (mu_R = 0). S: (B, K) shared or (P, B, K); omega: (B,) or (P, B);
     mu_a: float or (P,); val: dict(X, M, S[, omega]) selects, per member, the epoch of the lowest validation first
     term (ties to the earliest) and restores it. Sets model.history = dict(val (E, P), best_epoch (P,)) when val is given.
+    stop_at: (P,) epochs; without val, member p is restored to its parameters at the end of epoch stop_at[p] (training
+    runs to the largest one), which equals training it alone for that many epochs.
     """
     P, B = model.P, M.shape[0]
+    stop = None if stop_at is None else torch.as_tensor(stop_at, dtype=torch.long).expand(P)
+    if stop is not None:
+        epochs = min(epochs, int(stop.max()))
     S = _expand(S, P, 3)
     omega = torch.ones(P, B, dtype=DTYPE) if omega is None else _expand(omega, P, 2)
     mu = torch.as_tensor(mu_a, dtype=DTYPE).expand(P)
@@ -172,10 +177,16 @@ def fit(model, X, M, R, S, *, omega=None, val=None, mu_a=0.0, epochs=80, patienc
                     best[k][up] = p[up]
             if patience is not None and bool((ep - best_e >= patience).all()):
                 break
-    if val is not None:
+        if stop is not None:
+            hit = stop == ep
+            with torch.no_grad():
+                for k, p in model.named_parameters():
+                    best[k][hit] = p[hit]
+    if val is not None or stop is not None:
         with torch.no_grad():
             for k, p in model.named_parameters():
                 p.copy_(best[k])
+    if val is not None:
         model.history = dict(val=np.array(hist), best_epoch=best_e.numpy().copy())
     return model
 

@@ -168,3 +168,18 @@ def test_logistic_head_penalizes_theta_but_not_the_intercept():
     grad = lambda t0, th: np.r_[np.sum(mr.head_proba(S, t0, th) - y),  # noqa: E731
                                 S.T @ (mr.head_proba(S, t0, th) - y) + 1.0 * th]
     np.testing.assert_allclose(grad(t0b, thb), 0.0, atol=1e-3)  # stationary point of Ec. 124
+
+
+def test_stop_at_restores_each_member_at_its_own_fixed_epoch():
+    X, M, R, S = _data(B=16)
+    g = np.random.default_rng(3)
+    St = torch.stack([S, torch.as_tensor(g.standard_normal(S.shape))])
+    kw = dict(lr=1e-2, seed=5)
+    both = mr.MarkerResidual(K, DM, DIN, P=2, seed=5)
+    mr.fit(both, X, M, R, St, stop_at=[3, 6], epochs=99, **kw)
+    for p, e in ((0, 3), (1, 6)):
+        alone = mr.MarkerResidual(K, DM, DIN, P=1, seed=5)
+        mr.fit(alone, X, M, R, St[p:p + 1], epochs=e, **kw)
+        with torch.no_grad():
+            a, b = both.parts(X, M, R)["s"][p], alone.parts(X, M, R)["s"][0]
+        np.testing.assert_allclose(a.numpy(), b.numpy(), atol=1e-9)
